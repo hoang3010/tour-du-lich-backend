@@ -1,6 +1,7 @@
+require('dotenv').config();
+
 const express = require('express');
 const app = express();
-const port = 3000;
 
 const connectDB = require('./config/connectDB');
 const routes = require('./routes/index.routes');
@@ -11,29 +12,32 @@ const server = createServer(app);
 
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
-const path = require('path');
+
 connectDB();
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-app.use(cors({ origin: process.env.URL_CLIENT, credentials: true }));
-
-app.use(express.static(path.join(__dirname, '../src')));
+app.use(cors({
+  origin: process.env.URL_CLIENT || true,
+  credentials: true,
+}));
 
 routes(app);
 
+// middleware xử lý lỗi
 app.use((err, req, res, next) => {
-    const statusCode = err.statusCode || 500;
-    res.status(statusCode).json({
-        success: false,
-        message: err.message || 'Lỗi server',
-    });
+  const statusCode = err.statusCode || 500;
+  res.status(statusCode).json({
+    success: false,
+    message: err.message || 'Lỗi server',
+  });
 });
 
 initSocket(server);
 
+const port = process.env.PORT || 3000;
 server.listen(port, () => {
-    console.log(`Example app listening on port ${port}`);
+  console.log(`Server running on port ${port}`);
 });
